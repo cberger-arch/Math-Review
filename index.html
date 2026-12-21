@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mid-year math quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700;800&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fffaf0,#141a33);--ink:light-dark(#1b1d33,#f3f1ea);--soft:light-dark(#5b5e78,#b9bcd6);
+--card:light-dark(#ffffff,#1f2747);--line:light-dark(#e6e0d0,#323c66);
+--blue:#2f5bea;--blueD:light-dark(#2448c4,#5b7dff);--sun:#ffd23f;--pink:#ff4f6d;--ok:light-dark(#178a4c,#4fd68c);--okbg:light-dark(#e3f7ea,#163a2a);--nobg:light-dark(#ffe6ea,#43202a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible Next",Verdana,serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,"Atkinson Hyperlegible Next",Verdana,serif;line-height:1.05;margin:0}
+button,input{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 18px}
+
+/* header band */
+header{background:var(--blue);color:#fff;padding:28px 0 0;position:relative;overflow:hidden}
+header .wrap{position:relative;z-index:1}
+.top{display:flex;flex-wrap:wrap;gap:18px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(34px,6vw,52px)}
+header p{margin:6px 0 0;opacity:.92;max-width:46ch}
+.who{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.who label{font-weight:700}
+.who input{width:200px;min-height:44px;border-radius:12px;border:0;padding:8px 12px;font-size:16px;color:#1b1d33;background:#fff}
+.score{display:flex;align-items:center;gap:8px;background:var(--sun);color:#1b1d33;border-radius:999px;padding:8px 16px;font-weight:800;font-size:20px}
+.score svg{width:24px;height:24px}
+.ov{position:fixed;inset:0;z-index:70;background:rgba(10,12,30,.6);display:none;place-items:center;padding:16px}
+.ov.on{display:grid}
+.dlg{background:var(--card);color:var(--ink);border-radius:24px;padding:26px 24px;width:min(520px,100%);box-shadow:0 20px 60px rgba(0,0,0,.4);border-top:14px solid var(--blue)}
+.dlg h2{font-size:34px}
+.dlg p{margin:6px 0 16px;color:var(--soft)}
+.dlg label{display:block;font-weight:800;margin:14px 0 8px}
+.dlg input{width:100%;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 12px;font-size:17px}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px}
+.sw button{border:3px solid transparent;border-radius:16px;padding:10px 6px 8px;background:var(--bg);color:var(--ink);font-weight:700;font-size:14px;min-height:44px}
+.sw button i{display:block;height:34px;border-radius:10px;margin-bottom:6px}
+.sw button[aria-pressed=true]{border-color:var(--ink)}
+.dlg .btn{margin-top:20px;width:100%;font-size:19px;min-height:52px}
+.cbtn{display:flex;align-items:center;gap:8px}
+.cbtn i{width:20px;height:20px;border-radius:50%;background:conic-gradient(#2f5bea 0 60deg,#c2185b 0 120deg,#1f8a4c 0 180deg,#e8590c 0 240deg,#5b3cc4 0 300deg,#00838f 0);border:2px solid #fff;display:block}
+.hud{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.rank{flex:1 1 260px;background:rgba(255,255,255,.14);border-radius:16px;padding:8px 14px}
+.rank .rt1{display:flex;justify-content:space-between;gap:10px;font-weight:800}
+.rank .rt1 b{font-family:Fredoka,Verdana,serif;font-size:20px}
+.rbar{height:8px;background:rgba(255,255,255,.25);border-radius:9px;margin-top:6px;overflow:hidden}
+.rbar i{display:block;height:100%;background:#fff;border-radius:9px;transition:width .5s}
+.rank small{opacity:.85;font-size:13px}
+.streak{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);border-radius:999px;padding:8px 16px;font-weight:800;min-height:44px}
+.streak svg{width:22px;height:22px}
+.streak.hot{background:var(--pink)}
+.streak.hot svg path{fill:var(--sun)}
+.md{position:absolute;right:10px;bottom:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:800 11px/1 "Atkinson Hyperlegible Next",Verdana,serif;color:#1b1d33;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+.md.gold{background:#ffcf33}.md.silver{background:#cfd6e4}.md.bronze{background:#e0a46b}
+.tile .mini{margin-right:38px}
+.badges{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.bd{display:flex;align-items:center;gap:8px;border-radius:999px;padding:6px 14px 6px 6px;background:var(--bg);border:2px solid var(--line);font-size:14px;font-weight:700}
+.bd svg{width:28px;height:28px;flex:none}
+.bd.off{opacity:.45;filter:grayscale(1)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,140%);background:#1b1d33;color:#fff;border-radius:16px;padding:12px 20px;font-weight:800;z-index:60;display:flex;gap:10px;align-items:center;transition:transform .3s,visibility .3s;visibility:hidden;max-width:calc(100vw - 32px);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.toast.on{transform:translate(-50%,0);visibility:visible}
+.toast svg{width:30px;height:30px;flex:none}
+.xpop{position:fixed;z-index:55;font:800 22px/1 Fredoka,Verdana,serif;color:var(--ok);pointer-events:none;animation:up 1.1s ease-out forwards}
+@keyframes up{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-50px)}}
+.win .bigmd{width:72px;height:72px;font-size:15px;position:static;margin:0 auto 8px}
+.bar{margin:20px 0 0;height:14px;background:rgba(255,255,255,.25);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--sun);border-radius:999px;transition:width .5s}
+.barlbl{font-size:14px;margin:6px 0 0;opacity:.9}
+
+/* level map */
+.map{background:var(--blue);padding:22px 0 34px;color:#fff}
+.ch{margin-top:16px}
+.ch h2{font-size:22px;margin:0 0 10px}
+.ch h2 span{font-family:"Atkinson Hyperlegible Next",Verdana,serif;font-weight:400;font-size:15px;opacity:.85;margin-left:8px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tile{position:relative;text-align:left;border:0;border-radius:18px;padding:14px 14px 12px;background:#fff;color:#1b1d33;min-height:112px;box-shadow:0 5px 0 rgba(0,0,0,.22);transition:transform .12s}
+.tile:hover{transform:translateY(-2px)}
+.tile[aria-current=true]{background:var(--sun);box-shadow:0 5px 0 #c99a00}
+.tile b{display:block;font-family:Fredoka,Verdana,serif;font-size:26px;line-height:1}
+.tile small{display:block;font-size:14px;line-height:1.25;margin-top:4px}
+.tile .st{position:absolute;right:12px;top:12px;font-size:13px;font-weight:800;background:#eef2ff;border-radius:999px;padding:2px 8px}
+.tile.done .st{background:var(--ok);color:#fff}
+.tile.lock{background:rgba(255,255,255,.14);color:#fff;box-shadow:none;cursor:default}
+.tile.lock:hover{transform:none}
+.mini{height:6px;background:#e6e9f5;border-radius:9px;margin-top:10px;overflow:hidden}
+.mini i{display:block;height:100%;background:var(--pink)}
+.tile.done .mini i{background:var(--ok)}
+
+/* section panel */
+main{padding:30px 0 60px}
+.head{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.head h2{font-size:clamp(30px,5vw,44px)}
+.head .tag{font-weight:800;color:var(--pink);font-size:15px;margin-bottom:4px}
+.tip{margin:18px 0 8px;background:var(--card);border:2px solid var(--line);border-left:8px solid var(--sun);border-radius:16px;padding:14px 18px}
+.tip h3{font-size:19px;margin-bottom:6px}
+.tip p{margin:4px 0}
+.dir{font-weight:800;margin:26px 0 10px;font-size:18px}
+.q{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin:10px 0;display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;align-items:start}
+.q .n{grid-row:span 3;width:40px;height:40px;border-radius:12px;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800;font-family:Fredoka,Verdana,serif}
+.q.ok{border-color:var(--ok);background:var(--okbg)}
+.q.ok .n{background:var(--ok)}
+.q.shown .n{background:var(--soft)}
+.prob{font-size:19px;padding-top:6px}
+.prob.word{font-size:17px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.row input{width:190px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 12px;font-size:17px}
+.btn{min-height:44px;border-radius:12px;border:0;padding:6px 16px;font-weight:800;background:var(--blue);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.btn.g{background:transparent;color:var(--blueD);box-shadow:none;border:2px solid var(--line)}
+.btn.y{background:var(--sun);color:#1b1d33}
+.btn.r{background:var(--pink)}
+.fb{font-weight:700;min-height:1.4em}
+.fb.good{color:var(--ok)}
+.fb.bad{color:var(--pink)}
+.ans{background:var(--bg);border-radius:12px;padding:8px 12px;margin-top:8px;border:2px dashed var(--line)}
+.ans b{color:var(--ok)}
+.shake{animation:sh .35s}
+@keyframes sh{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.tape{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin:6px 0 10px;max-width:560px}
+.trow{display:grid;grid-template-columns:70px minmax(0,1fr);gap:10px;align-items:center;margin:6px 0}
+.tl{font-weight:700;font-size:15px}
+.tb{display:flex;gap:4px}
+.tb i{flex:1;height:34px;border-radius:6px}
+.tb i.e{background:transparent}
+.tt{font-weight:800;text-align:right;font-size:15px;margin-top:4px}
+.rt{border-collapse:collapse;margin:6px 0 10px;font-size:18px;background:var(--card)}
+.rt th,.rt td{border:2px solid var(--line);padding:8px 16px;text-align:center}
+.rt th{text-align:left;font-size:15px}
+.rt td.bl{background:var(--sun);color:#1b1d33;font-weight:800}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.85em;line-height:1.1;margin:0 2px}
+.fr span:first-child{border-bottom:2px solid currentColor;padding:0 2px}
+.hint{font-size:14px;color:var(--soft);margin-top:4px}
+.win{display:none;margin:24px 0;border-radius:20px;background:var(--sun);color:#1b1d33;padding:20px 22px;text-align:center}
+.win.on{display:block;animation:pop .5s}
+.win h3{font-size:30px}
+@keyframes pop{0%{transform:scale(.8);opacity:0}100%{transform:scale(1);opacity:1}}
+.nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:26px}
+.rep{margin-top:40px;background:var(--card);border:3px solid var(--blue);border-radius:20px;padding:20px 22px}
+.rep h2{font-size:32px}
+.rep p{margin:6px 0 12px;color:var(--soft)}
+.rep table{width:100%;border-collapse:collapse;font-size:15px;margin:10px 0}
+.rep td,.rep th{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.rep th{font-size:14px;color:var(--soft)}
+.rep .tot{font-size:20px;font-weight:800}
+.rep textarea{width:100%;height:160px;font:14px/1.4 "Atkinson Hyperlegible Next",Verdana,serif;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;margin-top:10px;display:none}
+.rep textarea.on{display:block}
+.hbtn{min-height:44px;border-radius:999px;border:2px solid #fff;background:transparent;color:#fff;padding:6px 16px;font-weight:800}
+.key{margin-top:40px;border-top:3px solid var(--line);padding-top:20px}
+.key summary{font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:18px}
+.keygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:10px}
+.keygrid div{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-size:15px}
+.keygrid h4{margin:0 0 6px;font-family:Fredoka,Verdana,serif;font-size:18px}
+.keygrid ol{margin:0;padding-left:22px}
+.reset{margin-top:14px}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.confetti b{position:absolute;top:-40px;font-size:30px;animation:fall 2s ease-in forwards}
+.emb{position:fixed;z-index:55;font-size:24px;pointer-events:none;transform:translate(-50%,-50%);animation:burst 1s ease-out forwards}
+@keyframes burst{to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.6);opacity:0}}
+.confetti i{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.confetti,.emb{display:none}}
+@media(max-width:600px){.q{grid-template-columns:36px minmax(0,1fr)}.q .n{width:34px;height:34px}.row input{width:100%}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Mid-Year Math Quest</h1>
+        <p>Pick a level, solve the problems, and collect stars. Chapters 1 to 3 of 6th grade math.</p>
+      </div>
+      <div class="who">
+        <label for="nm">Name</label>
+        <input id="nm" autocomplete="off" placeholder="Type your name">
+        <button class="hbtn cbtn" type="button" id="gocol"><i></i>Color</button>
+        <button class="hbtn" type="button" id="gorep">My report</button>
+        <div class="score" aria-live="polite"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1b1d33" d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z"/></svg><span id="stars">0</span></div>
+      </div>
+    </div>
+    <div class="hud">
+      <div class="rank"><div class="rt1"><b id="rk">Rookie</b><span id="xpt">0 XP</span></div><div class="rbar"><i id="rbar"></i></div><small id="rnext">100 XP to the next rank</small></div>
+      <div class="streak" id="stk" aria-live="polite"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 2c1 4 5 5.5 5 10.5A5 5 0 0 1 7 13c0-2 1-3.5 2-4.5.2 2 1.2 3 2.2 3C10.5 9 11 5 12 2z"/></svg><span id="stkn">Streak 0</span></div>
+    </div>
+    <div class="bar"><i id="bar"></i></div>
+    <p class="barlbl" id="barlbl">0 of 0 problems finished</p>
+  </div>
+</header>
+<section class="map" aria-label="Levels">
+  <div class="wrap" id="map"></div>
+</section>
+<main class="wrap">
+  <div id="panel"></div>
+  <section class="rep" id="rep" aria-labelledby="reph">
+    <h2 id="reph">My report</h2>
+    <p>At the end of class, tap <b>Send to my teacher</b>, then press <b>Submit</b> on the form that opens.</p>
+    <div id="repbody"></div>
+    <div class="row"><a class="btn y" id="sendrep" href="https://docs.google.com/forms/d/e/1FAIpQLSdkZRzmIGoO1XBXU-pZR_XrwaN69gVAkdcNk9sKzn4SKlqX6w/viewform?usp=pp_url" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Send to my teacher</a><button class="btn g" type="button" id="copyrep">Copy my report</button><span class="fb" id="copymsg" aria-live="polite"></span></div>
+    <textarea id="reptxt" readonly aria-label="Report text"></textarea>
+  </section>
+  <div class="key"><button class="btn g reset" id="reset" type="button">Start over</button> <span id="resetmsg" class="fb bad"></span></div>
+</main>
+<div class="confetti" id="conf"></div>
+<div class="toast" id="toast" role="status"></div>
+<div class="ov" id="ov"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="wh">
+  <h2 id="wh">Welcome to Math Quest!</h2>
+  <p>Set up your player before you start. You can change your color any time.</p>
+  <label for="wnm">Your name</label>
+  <input id="wnm" autocomplete="off" placeholder="First and last name">
+  <label id="swl">Pick your color</label>
+  <div class="sw" id="sw" role="group" aria-labelledby="swl"></div>
+  <button class="btn" type="button" id="wgo">Start my quest</button>
+</div></div>
+
+<script>
+{
+const f=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const mx=(w,n,d)=>`${w}${f(n,d)}`;
+const dot=' • ';
+const tape=(parts,total)=>{const n=parts.reduce((s,p)=>s+p[1],0);return`<div class="tape">${parts.map(([l,k,c])=>`<div class="trow"><span class="tl">${l}</span><span class="tb">${Array.from({length:k},()=>`<i style="background:${c}"></i>`).join('')}${'<i class="e"></i>'.repeat(n-k)}</span></div>`).join('')}<div class="tt">Total: ${total}</div></div>`};
+const rtable=rows=>`<div class="scroll"><table class="rt">${rows.map(r=>`<tr><th>${r[0]}</th>${r.slice(1).map(v=>`<td${/^[A-Z]$/.test(v)?' class="bl"':''}>${v}</td>`).join('')}</tr>`).join('')}</table></div>`;
+
+
+/* t: pow | num | pf | yn | self | time   a: answer, show: display */
+const CH=[
+{n:1,title:'Numerical Expressions and Factors',secs:[
+{id:'1-1',name:'Powers and Exponents',
+ tip:['A <b>power</b> is repeated multiplication. The <b>base</b> is the number being multiplied, and the <b>exponent</b> tells how many times it is used.','4 • 4 • 4 = 4<sup>3</sup> = 64. A <b>perfect square</b> is a whole number times itself, like 36 = 6<sup>2</sup>.'],
+ groups:[
+ {dir:'Write the product as a power.',hint:'Type powers with ^, like 5^2.',qs:[
+  {p:`6${dot}6`,t:'pow',a:'6^2'},{p:`8${dot}8${dot}8${dot}8`,t:'pow',a:'8^4'},{p:`10${dot}10${dot}10`,t:'pow',a:'10^3'},{p:`3${dot}3${dot}3${dot}3${dot}3`,t:'pow',a:'3^5'}]},
+ {dir:'Find the value of the power.',qs:[{p:'9<sup>2</sup>',t:'num',a:81},{p:'3<sup>4</sup>',t:'num',a:81},{p:'2<sup>5</sup>',t:'num',a:32}]},
+ {dir:'Is the number a perfect square?',qs:[
+  {p:'12',t:'yn',a:'No',why:'3<sup>2</sup> = 9 and 4<sup>2</sup> = 16, so nothing squares to 12.'},
+  {p:'64',t:'yn',a:'Yes',why:'8<sup>2</sup> = 64'},{p:'100',t:'yn',a:'Yes',why:'10<sup>2</sup> = 100'}]},
+ {dir:'Word problem',qs:[{w:1,p:'Bob has 3 pennies. Betty has 3 times as many pennies as Bob. Bill has 3 times as many as Betty. Bard has 3 times as many as Bill. Write a power for the number of pennies Bard has.',t:'pow',a:'3^4',why:'3 → 3•3 → 3•3•3 → 3•3•3•3 = 3<sup>4</sup> = 81 pennies'}]}
+ ]},
+{id:'1-2',name:'Order of Operations',
+ tip:['Work in this order: <b>P</b>arentheses, <b>E</b>xponents, <b>M</b>ultiply and <b>D</b>ivide left to right, then <b>A</b>dd and <b>S</b>ubtract left to right.','Multiplication does not always go before division. Whichever comes first, reading left to right, goes first.'],
+ groups:[
+ {dir:'Evaluate the expression.',qs:[
+  {p:`15 − 4${dot}3`,t:'num',a:3},{p:`7 + 4${dot}2<sup>3</sup>`,t:'num',a:39},{p:`30 ÷ 6${dot}2`,t:'num',a:10},
+  {p:'13 − (28 − 4<sup>2</sup>)',t:'num',a:1},{p:'(49 − 5<sup>2</sup>) ÷ 2<sup>3</sup>',t:'num',a:3},
+  {p:'(8 − 2)<sup>2</sup> ÷ 4',t:'num',a:9}]},
+ {dir:'Word problems',qs:[
+  {w:1,p:'A family buys <b>3 dinners at $9 each</b>, <b>2 kid’s meals at $4 each</b>, and <b>4 desserts at $3 each</b>. After using a <b>$10 off coupon</b>, how much do they owe?',t:'num',a:37,u:'$',why:'3•9 + 2•4 + 4•3 − 10 = 27 + 8 + 12 − 10 = $37'},
+  {w:1,p:'<b>Four family members</b> park a car at the airport. Parking costs <b>$8 per day</b> and the car is parked for <b>6 days</b>. What is the <b>total cost per family member</b>?',t:'num',a:12,u:'$',why:'8 • 6 = 48, and 48 ÷ 4 = $12'}]}
+ ]},
+{id:'1-3',name:'Prime Factorization',
+ tip:['A <b>prime</b> number has exactly two factors: 1 and itself (2, 3, 5, 7, 11, 13…).','To find a prime factorization, use a factor tree and keep splitting until every branch ends in a prime. 60 = 2 • 2 • 3 • 5 = 2<sup>2</sup> • 3 • 5.'],
+ groups:[
+ {dir:'List all the factor pairs of the number.',hint:'Type each pair with an x between, separated by commas, like 1x10, 2x5. Any order works.',qs:[
+  {p:'14',t:'fp',a:14,show:'1 • 14 and 2 • 7'},{p:'24',t:'fp',a:24,show:'1 • 24, 2 • 12, 3 • 8, and 4 • 6'},
+  {p:'18',t:'fp',a:18,show:'1 • 18, 2 • 9, and 3 • 6'},{p:'36',t:'fp',a:36,show:'1 • 36, 2 • 18, 3 • 12, 4 • 9, and 6 • 6'}]},
+ {dir:'Write the prime factorization of the number.',hint:'Use * or x between factors, and ^ for exponents. Example: 2*3^2',qs:[
+  {p:'49',t:'pf',a:49,show:'7<sup>2</sup>'},{p:'50',t:'pf',a:50,show:'2 • 5<sup>2</sup>'},{p:'66',t:'pf',a:66,show:'2 • 3 • 11'},{p:'44',t:'pf',a:44,show:'2<sup>2</sup> • 11'}]},
+ {dir:'Find the number represented by the prime factorization.',qs:[{p:`2<sup>2</sup>${dot}3${dot}5`,t:'num',a:60}]},
+ {dir:'Word problem',qs:[{w:1,p:'A club has <b>36 cupcakes</b> to sell. They arrange them in a rectangle so the rows have an <b>even number</b> of cupcakes and the columns have an <b>odd number</b>. <b>How many arrangements</b> can they make?',t:'num',a:3,why:'36 by 1, 12 by 3, or 4 by 9'}]}
+ ]},
+{id:'1-4',name:'Greatest Common Factor',
+ tip:['The <b>GCF</b> is the biggest number that divides evenly into all the numbers.','List the factors of each number and circle the largest one they share, or multiply the prime factors they have in common.'],
+ groups:[
+ {dir:'Find the GCF using any method.',qs:[
+  {p:'10, 35',t:'num',a:5},{p:'18, 42',t:'num',a:6},{p:'24, 36',t:'num',a:12},{p:'22, 121',t:'num',a:11},
+  {p:'27, 45, 63',t:'num',a:9,why:'27 = 3•3•3, 45 = 3•3•5, 63 = 3•3•7. They share 3•3 = 9.'},{p:'20, 36, 72',t:'num',a:4}]},
+ {dir:'Word problem: A swim team has 12 new swimmers and 30 returning swimmers. Each practice team must have the same number of new and returning swimmers.',qs:[
+  {w:1,p:'a) What is the <b>greatest number of practice teams</b> the coach can make using every swimmer?',t:'num',a:6,why:'GCF of 12 and 30 is 6.'},
+  {w:1,p:'b) How many <b>new</b> swimmers will be on each team?',t:'num',a:2,why:'12 ÷ 6 = 2'},
+  {w:1,p:'c) How many <b>returning</b> swimmers will be on each team?',t:'num',a:5,why:'30 ÷ 6 = 5'}]}
+ ]},
+{id:'1-5',name:'Least Common Multiple',
+ tip:['The <b>LCM</b> is the smallest number that is a multiple of all the numbers.','Count by each number until you hit the same one: 4, 8, <b>12</b> and 6, <b>12</b>. The LCM of 4 and 6 is 12.'],
+ groups:[
+ {dir:'Find the LCM using any method.',qs:[
+  {p:'2, 3',t:'num',a:6},{p:'4, 10',t:'num',a:20},{p:'6, 9',t:'num',a:18},{p:'8, 12',t:'num',a:24},{p:'3, 4, 6',t:'num',a:12},{p:'2, 3, 11',t:'num',a:66}]},
+ {dir:'Word problem',qs:[{w:1,p:'Your <b>alarm clock</b> snoozes every <b>5 minutes</b>. Your <b>phone</b> snoozes every <b>7 minutes</b>. Both ring at 7:00 AM. At what time will they ring together again?',t:'time',a:'7:35',show:'7:35 AM',why:'LCM of 5 and 7 is 35 minutes.'}]}
+ ]}
+]},
+{n:2,title:'Fractions and Decimals',secs:[
+{id:'2-1',name:'Multiplying Fractions',
+ tip:[`Multiply the tops, multiply the bottoms: ${f(2,3)} • ${f(1,5)} = ${f(2,15)}.`,'Turn mixed numbers into improper fractions first, and simplify (cross-cancel) whenever you can.'],
+ groups:[
+ {dir:'Multiply. Simplify your answer.',hint:'Type fractions like 3/4 and mixed numbers like 2 1/3.',qs:[
+  {p:`${f(3,5)}${dot}${f(1,4)}`,t:'num',a:[3,20]},{p:`${f(2,5)}${dot}${f(5,8)}`,t:'num',a:[1,4]},
+  {p:`${mx(2,2,5)}${dot}${f(1,4)}`,t:'num',a:[3,5]},{p:`${mx(2,2,3)}${dot}9`,t:'num',a:24},
+  {p:`${mx(4,2,3)}${dot}${f(3,14)}`,t:'num',a:1},{p:`${mx(2,1,4)}${dot}${mx(2,2,3)}`,t:'num',a:6}]},
+ {dir:'Word problem: Two-fifths of the students in your class are in the band. Of these, one-fourth play the saxophone.',qs:[
+  {w:1,p:'a) What <b>fraction</b> of your class plays the saxophone?',t:'num',a:[1,10],why:`${f(1,4)} of ${f(2,5)} = ${f(1,10)}`},
+  {w:1,p:'b) There are <b>30 students</b> in your class. How many play the saxophone?',t:'num',a:3,why:`${f(1,10)} of 30 = 3`}]}
+ ]},
+{id:'2-2',name:'Dividing Fractions',
+ tip:[`Keep, Change, Flip: keep the first fraction, change ÷ to •, flip the second. ${f(1,2)} ÷ ${f(3,4)} = ${f(1,2)} • ${f(4,3)} = ${f(2,3)}.`,'Two numbers are <b>reciprocals</b> when they multiply to 1.'],
+ groups:[
+ {dir:'Divide. Write the answer in simplest form.',qs:[
+  {p:`${f(3,4)} ÷ 6`,t:'num',a:[1,8]},{p:`${f(3,4)} ÷ ${f(2,3)}`,t:'num',a:[9,8]},{p:`${f(9,10)} ÷ ${f(3,5)}`,t:'num',a:[3,2]}]},
+ {dir:'Are the numbers reciprocals?',qs:[
+  {p:`${f(5,8)} and ${f(16,10)}`,t:'yn',a:'Yes',why:`${f(16,10)} = ${f(8,5)}, and ${f(5,8)} • ${f(8,5)} = 1`},
+  {p:`${f(1,12)} and 12`,t:'yn',a:'Yes',why:`${f(1,12)} • 12 = 1`},
+  {p:`${f(4,7)} and ${f(7,8)}`,t:'yn',a:'No',why:`The reciprocals are ${f(7,4)} and ${f(8,7)}.`}]},
+ {dir:'Word problems',qs:[
+  {w:1,p:`You have ${f(2,3)} of a pizza left. You cut it into <b>4 equal pieces</b>. What fraction of the whole pizza is each piece?`,t:'num',a:[1,6]},
+  {w:1,p:`You have <b>5 quarts</b> of paint. Each chair takes ${f(5,8)} quart. How many chairs can you paint?`,t:'num',a:8}]}
+ ]},
+{id:'2-3',name:'Dividing Mixed Numbers',
+ tip:['Change every mixed number to an improper fraction, then Keep, Change, Flip.','In longer expressions, multiply and divide in order from left to right.'],
+ groups:[
+ {dir:'Divide. Write the answer in simplest form.',qs:[
+  {p:`9 ÷ ${mx(2,1,4)}`,t:'num',a:4},{p:`${mx(9,3,5)} ÷ 12`,t:'num',a:[4,5]},
+  {p:`${mx(3,1,2)} ÷ ${mx(1,1,4)}`,t:'num',a:[14,5]},{p:`${mx(1,1,3)} ÷ ${mx(2,2,3)}`,t:'num',a:[1,2]}]},
+ {dir:'Evaluate the expression.',qs:[
+  {p:`${mx(1,1,2)} ÷ ${f(3,4)}${dot}2`,t:'num',a:4,why:`Work left to right: ${f(3,2)} • ${f(4,3)} = 2, then 2 • 2 = 4`},{p:`${mx(4,1,2)} ÷ ${mx(1,1,2)} ÷ 2`,t:'num',a:[3,2],why:`${f(9,2)} • ${f(2,3)} = 3, then 3 ÷ 2 = ${mx(1,1,2)}`}]},
+ {dir:'Word problems',qs:[
+  {w:1,p:`How many ${mx(2,1,2)}-inch pieces of fabric can be cut from a <b>30-inch</b> roll?`,t:'num',a:12,why:`30 ÷ ${f(5,2)} = 30 • ${f(2,5)} = 12 pieces`},
+  {w:1,p:`How many ${mx(3,1,2)}-acre plots can be made from a <b>28-acre</b> field?`,t:'num',a:8}]}
+ ]},
+{id:'2-4',name:'Adding and Subtracting Decimals',
+ tip:['Line up the decimal points so each digit sits under the same place value.','Fill empty places with zeros: 10.8 − 8.752 becomes 10.800 − 8.752.'],
+ groups:[
+ {dir:'Evaluate.',qs:[
+  {p:'18.741 + 14.113',t:'num',a:32.854},{p:'12.799 + 17.301',t:'num',a:30.1},{p:'18.908 − 14.76',t:'num',a:4.148},
+  {p:'10.8 − 8.752',t:'num',a:2.048},{p:'18.2 − 14.33 + 9.757',t:'num',a:13.627},{p:'6.58 + 7.64 − 10.006',t:'num',a:4.214}]},
+ {dir:'Word problem',qs:[{w:1,p:'A new bike costs <b>$85.99</b>. You have saved <b>$47.52</b>. How much more do you need?',t:'num',a:38.47,u:'$',show:'$38.47'}]}
+ ]},
+{id:'2-5',name:'Multiplying Decimals',
+ tip:['Multiply like whole numbers, ignoring the decimal points.','Then count the decimal places in both factors. Your answer gets that many places: 1.46 • 0.5 has 3 places, so 730 becomes 0.730.'],
+ groups:[
+ {dir:'Multiply.',qs:[{p:`6${dot}3.2`,t:'num',a:19.2},{p:`5.4${dot}2.2`,t:'num',a:11.88},{p:`1.46${dot}0.5`,t:'num',a:0.73},{p:`0.0032${dot}16.4`,t:'num',a:0.05248}]},
+ {dir:'Word problems',qs:[
+  {w:1,p:'Pennsylvania has an area of <b>46,055</b> square miles. Florida is about <b>1.428 times</b> larger. What is Florida’s area to the nearest square mile?',t:'num',a:65767,show:'65,767 mi²'},
+  {w:1,p:'You buy <b>3 baskets</b> of fruit at <b>$5.65</b> each and pay with a <b>$20 bill</b>. How much change do you get?',t:'num',a:3.05,u:'$',show:'$3.05',why:'3 • 5.65 = 16.95, and 20 − 16.95 = $3.05'}]}
+ ]},
+{id:'2-6',name:'Dividing Whole Numbers',
+ tip:['Long division steps: Divide, Multiply, Subtract, Bring down. Repeat.','Write a remainder as a fraction over the divisor: 437 ÷ 9 = 48 R5 = 48 5⁄9.'],
+ groups:[
+ {dir:'Divide. Write any remainder as a fraction.',hint:'Mixed numbers like 48 5/9 work.',qs:[
+  {p:'156 ÷ 12',t:'num',a:13},{p:'437 ÷ 9',t:'num',a:[437,9]},
+  {p:f('2,676','12'),t:'num',a:223},{p:f('7,614','9'),t:'num',a:846}]},
+ {dir:'Word problems: Chantel has 458 pennies. She puts 12 pennies in each jar.',qs:[
+  {w:1,p:'a) How many jars does Chantel <b>fill</b>?',t:'num',a:38},{w:1,p:'b) How many pennies are <b>left over</b>?',t:'num',a:2},
+  {w:1,p:'Hector read <b>735 pages in 12 days</b>. How many pages did he average each day?',t:'num',a:[245,4]}]}
+ ]},
+{id:'2-7',name:'Dividing Decimals',
+ tip:['The first number goes inside the house. No decimals outside the house!','If the divisor has a decimal, move it right until it is a whole number, and move the inside decimal the same number of places.'],
+ groups:[
+ {dir:'Divide.',qs:[{p:'53.6 ÷ 8',t:'num',a:6.7},{p:'0.256 ÷ 4',t:'num',a:0.064},{p:'8.82 ÷ 0.6',t:'num',a:14.7},{p:'9.6 ÷ 0.12',t:'num',a:80}]},
+ {dir:'Evaluate the expression.',qs:[
+  {p:'20.6 + 19.4 ÷ 2',t:'num',a:30.3,why:'Divide first: 19.4 ÷ 2 = 9.7, then 20.6 + 9.7 = 30.3'},{p:`(7.2 ÷ 9)${dot}6`,t:'num',a:4.8}]},
+ {dir:'Word problem',qs:[{w:1,p:'A sheet of paper is <b>0.004 inch</b> thick. How many sheets are in a stack <b>0.48 inch</b> high?',t:'num',a:120}]}
+ ]}
+]},
+{n:3,title:'Ratios and Rates',secs:[
+{id:'3-1',name:'Ratios',
+ tip:['A <b>ratio</b> compares two amounts. You can write it three ways: 3 to 4, 3:4, or 3⁄4. Order matters, so match the words.','<b>Equivalent ratios</b> come from multiplying or dividing both numbers by the same amount: 2:3 = 4:6 = 8:12.'],
+ groups:[
+ {dir:'A fruit basket has 4 apples and 7 oranges. Write the ratio.',hint:'Type ratios like 4:7.',qs:[
+  {p:'apples to oranges',t:'ratio',a:[4,7]},{p:'oranges to total pieces of fruit',t:'ratio',a:[7,11]}]},
+ {dir:'A class has 12 boys and 9 girls. Write the ratio in simplest form.',qs:[
+  {p:'girls to boys',t:'ratio',a:[3,4],simp:1,why:'9:12, and both divide by 3, so 3:4'},{p:'boys to all students',t:'ratio',a:[4,7],simp:1,why:'12:21, and both divide by 3, so 4:7'}]},
+ {dir:'Are the ratios equivalent?',qs:[
+  {p:'2:3 and 8:12',t:'yn',a:'Yes',why:'2 • 4 = 8 and 3 • 4 = 12'},
+  {p:'3:5 and 9:12',t:'yn',a:'No',why:'3 • 3 = 9, but 5 • 3 = 15, not 12'}]},
+ {dir:'Find the missing number.',qs:[{p:'4:5 = 12:?',t:'num',a:15,why:'4 • 3 = 12, so 5 • 3 = 15'}]},
+ {dir:'Word problems',qs:[
+  {w:1,p:'A recipe uses <b>3 cups of flour</b> for every <b>2 cups of sugar</b>. How many cups of sugar go with <b>9 cups of flour</b>?',t:'num',a:6,why:'3 • 3 = 9, so 2 • 3 = 6 cups'},
+  {w:1,p:'In a parking lot, the ratio of cars to trucks is <b>5:2</b>. There are <b>10 trucks</b>. How many cars are there?',t:'num',a:25,why:'2 • 5 = 10, so 5 • 5 = 25 cars'}]}
+ ]},
+{id:'3-2',name:'Using Tape Diagrams',
+ tip:['A <b>tape diagram</b> shows each part of a ratio as equal boxes. Every box is worth the same amount.','Find what one box is worth, then multiply. Total ÷ number of boxes = one box.'],
+ groups:[
+ {dir:'Use the tape diagram. Juice and water are mixed in a ratio of 3:2. The punch has 30 cups in all.',fig:tape([['Juice',3,'#2f5bea'],['Water',2,'#ff4f6d']],'30 cups'),qs:[
+  {w:1,p:'How many cups is <b>one box</b> worth?',t:'num',a:6,why:'5 boxes in all, and 30 ÷ 5 = 6'},
+  {w:1,p:'How many cups of <b>juice</b> are in the punch?',t:'num',a:18,why:'3 boxes • 6 = 18 cups'}]},
+ {dir:'The ratio of red to blue marbles in a bag is 2:3. There are 20 marbles in all.',qs:[
+  {w:1,p:'How many <b>red</b> marbles are there?',t:'num',a:8,why:'5 boxes, 20 ÷ 5 = 4 per box, 2 • 4 = 8'},
+  {w:1,p:'How many <b>blue</b> marbles are there?',t:'num',a:12,why:'3 • 4 = 12'}]},
+ {dir:'Word problems. Draw a tape diagram on paper to help.',qs:[
+  {w:1,p:'The ratio of cats to dogs at a shelter is <b>4:1</b>. There are <b>7 dogs</b>. How many cats are there?',t:'num',a:28,why:'Each box is 7, so cats = 4 • 7 = 28'},
+  {w:1,p:'The ratio of boys to girls in the band is <b>5:4</b>. There are <b>36 students</b>. How many are girls?',t:'num',a:16,why:'9 boxes, 36 ÷ 9 = 4 per box, 4 • 4 = 16 girls'},
+  {w:1,p:'The ratio of Sam’s money to Ana’s money is <b>3:5</b>. Ana has <b>$10 more</b> than Sam. How much money does Sam have?',t:'num',a:15,u:'$',why:'Ana has 2 more boxes than Sam, so 2 boxes = $10 and 1 box = $5. Sam has 3 • 5 = $15.'}]}
+ ]},
+{id:'3-3',name:'Using Ratio Tables',
+ tip:['A <b>ratio table</b> lists equivalent ratios. To make a new column, add, subtract, multiply or divide the numbers in a column, doing the same thing to both rows.','Look for the change from one column to the next, or find what you multiply the top row by to get the bottom row.'],
+ groups:[
+ {dir:'Find the missing values in the ratio table.',fig:rtable([['Lemons','2','4','A','10'],['Cups of lemonade','3','6','12','B']]),qs:[
+  {p:'What number goes in box <b>A</b>?',t:'num',a:8,why:'12 is 3 • 4, so the lemons are 2 • 4 = 8'},{p:'What number goes in box <b>B</b>?',t:'num',a:15,why:'10 is 2 • 5, so 3 • 5 = 15'}]},
+ {dir:'Find the missing values in the ratio table.',fig:rtable([['Hours','1','3','5','C'],['Miles','12','D','60','96']]),qs:[
+  {p:'What number goes in box <b>C</b>?',t:'num',a:8,why:'96 ÷ 12 = 8'},{p:'What number goes in box <b>D</b>?',t:'num',a:36,why:'3 • 12 = 36'}]},
+ {dir:'Is this a ratio table?',fig:rtable([['x','2','4','6'],['y','5','10','16']]),qs:[
+  {p:'Do the columns show equivalent ratios?',t:'yn',a:'No',why:'2:5 doubles to 4:10, but tripled it would be 6:15, not 6:16.'}]},
+ {dir:'Word problems. Make a ratio table to help.',qs:[
+  {w:1,p:'<b>5 notebooks</b> cost <b>$8</b>. How much do <b>15 notebooks</b> cost?',t:'num',a:24,u:'$',why:'5 • 3 = 15, so 8 • 3 = $24'},
+  {w:1,p:'A printer prints <b>9 pages in 2 minutes</b>. How many pages does it print in <b>8 minutes</b>?',t:'num',a:36,why:'2 • 4 = 8, so 9 • 4 = 36 pages'}]}
+ ]},
+{id:'3-5',name:'Rates and Unit Rates',
+ tip:['A <b>rate</b> compares two amounts with different units, like miles and hours.','A <b>unit rate</b> compares to 1 unit. Divide to find it: $24 for 4 tickets → 24 ÷ 4 = $6 per ticket.'],
+ groups:[
+ {dir:'Find the unit rate.',qs:[
+  {p:'$24 for 4 tickets',t:'num',a:6,u:'$',show:'$6 per ticket'},
+  {p:'84 words in 7 minutes',t:'num',a:12,show:'12 words per minute'},
+  {p:'45 miles in 9 days',t:'num',a:5,show:'5 miles per day'},
+  {p:`${f(3,4)} mile in ${f(1,4)} hour`,t:'num',a:3,show:'3 miles per hour',why:`${f(3,4)} ÷ ${f(1,4)} = ${f(3,4)} • 4 = 3`}]},
+ {dir:'Which is the better buy?',qs:[
+  {p:'6 pencils for $3, or 10 pencils for $4',t:'yn',opts:['6 for $3','10 for $4'],a:'10 for $4',why:'$3 ÷ 6 = $0.50 each, and $4 ÷ 10 = $0.40 each'}]},
+ {dir:'Word problems',qs:[
+  {w:1,p:'A runner goes <b>18 miles in 3 hours</b>. At that rate, how far does she go in <b>5 hours</b>?',t:'num',a:30,why:'18 ÷ 3 = 6 miles per hour, and 6 • 5 = 30 miles'},
+  {w:1,p:'A faucet drips <b>8 cups in 4 hours</b>. How many cups does it drip in <b>11 hours</b>?',t:'num',a:22,why:'8 ÷ 4 = 2 cups per hour, and 2 • 11 = 22 cups'}]}
+ ]}
+]}
+];
+
+/* flatten */
+const SECS=CH.filter(c=>!c.locked).flatMap(c=>c.secs);
+SECS.forEach(s=>{let k=0;s.groups.forEach(g=>g.qs.forEach(q=>{k++;q.k=k;q.id=s.id+'-'+k}))});
+const ALL=SECS.flatMap(s=>s.groups.flatMap(g=>g.qs));
+
+/* fraction helpers */
+const G=(a,b)=>b?G(b,a%b):Math.abs(a);
+const val=a=>Array.isArray(a)?a[0]/a[1]:a;
+const mixedTxt=a=>{if(!Array.isArray(a))return String(a);const[n,d]=a,w=Math.floor(n/d),r=n%d;return w?(r?mx(w,r,d):String(w)):f(r,d)};
+const showAns=q=>q.show||(q.t==='pow'?q.a.replace(/\^(\d+)/,'<sup>$1</sup>'):0)||(q.u==='$'?'$'+q.a:mixedTxt(q.a));
+
+/* parse student number: returns {v, unsimplified} or null */
+function parseNum(s){
+  s=s.toLowerCase().replace(/[$,]/g,'').replace(/[a-z²\s]+$/,'').trim().replace(/\s+/g,' ');
+  let m;
+  if(m=s.match(/^(-?\d+) (\d+)\/(\d+)$/)){const w=+m[1],n=+m[2],d=+m[3];if(!d)return null;return{v:w+n/d,uns:G(n,d)>1||n>=d}}
+  if(m=s.match(/^(-?\d+)\/(\d+)$/)){const n=+m[1],d=+m[2];if(!d)return null;return{v:n/d,uns:G(n,d)>1||(d===1)}}
+  if(/^-?(\d+\.?\d*|\.\d+)$/.test(s))return{v:+s,uns:false};
+  return null;
+}
+const norm=s=>s.replace(/\s+/g,'').replace(/\*\*/g,'^').replace(/²/g,'^2').replace(/³/g,'^3').replace(/⁴/g,'^4').replace(/⁵/g,'^5');
+const isPrime=n=>{if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true};
+function checkPF(s,target){
+  const parts=norm(s).toLowerCase().split(/[*x×•·.]/).filter(Boolean);
+  if(!parts.length)return'bad';
+  let prod=1;
+  for(const p of parts){const m=p.match(/^(\d+)(?:\^(\d+))?$/);if(!m)return'bad';const b=+m[1],e=m[2]?+m[2]:1;if(!isPrime(b))return'notprime';prod*=b**e}
+  return prod===target?'ok':'bad';
+}
+
+function grade(q,raw){
+  const s=raw.trim();if(!s)return{r:'empty'};
+  if(q.t==='pow'){const n=norm(s);if(n===q.a)return{r:'ok'};
+    const[b,e]=q.a.split('^');if(+n===(+b)**(+e))return{r:'close',msg:'That’s the value. Write it as a power, like '+b+'^?'};return{r:'no'}}
+  if(q.t==='pf'){const r=checkPF(s,q.a);if(r==='ok')return{r:'ok'};if(r==='notprime')return{r:'close',msg:'Keep going. Every factor has to be prime.'};return{r:'no'}}
+  if(q.t==='fp'){
+    const n=q.a,nums=(s.match(/\d+/g)||[]).map(Number);
+    const want=[];for(let i=1;i*i<=n;i++)if(n%i===0)want.push(i+'x'+n/i);
+    if(nums.length%2)return{r:'close',msg:'Each pair needs two numbers, like 1x'+n+'.'};
+    const got=[];for(let i=0;i<nums.length;i+=2){const a=Math.min(nums[i],nums[i+1]),b=Math.max(nums[i],nums[i+1]);got.push([a,b])}
+    const bad=got.filter(([a,b])=>a*b!==n);
+    if(bad.length)return{r:'close',msg:`${bad[0][0]} x ${bad[0][1]} doesn’t equal ${n}. Each pair should multiply to ${n}.`};
+    const keys=got.map(([a,b])=>a+'x'+b),uniq=[...new Set(keys)];
+    if(uniq.length<keys.length)return{r:'close',msg:'You listed the same pair twice. (2x7 and 7x2 are the same pair.)'};
+    const miss=want.length-uniq.length;
+    if(miss>0)return{r:'close',msg:`Good so far! You’re missing ${miss} pair${miss>1?'s':''}. Try every number from 1 up.`};
+    return{r:'ok'};
+  }
+  if(q.t==='ratio'){const m=s.toLowerCase().replace(/\s+/g,' ').match(/^(\d+) ?(?::|to|\/) ?(\d+)$/);if(!m)return{r:'close',msg:'Write a ratio like 3:4.'};const x=+m[1],y=+m[2],[A,B]=q.a;if(x*B!==y*A||!y)return{r:'no'};if(q.simp&&G(x,y)>1)return{r:'close',msg:'Equivalent! Now write it in simplest form.'};if(!q.simp&&(x!==A||y!==B)&&G(x,y)>1)return{r:'ok'};return{r:'ok'}}
+  if(q.t==='time'){const n=s.toLowerCase().replace(/\s|a\.?m\.?/g,'');return{r:n===q.a?'ok':'no'}}
+  const p=parseNum(s);if(!p)return{r:'close',msg:'Use a number, fraction like 3/4, or mixed number like 2 1/3.'};
+  const want=val(q.a);
+  if(Math.abs(p.v-want)<1e-9*Math.max(1,Math.abs(want))){
+    if(p.uns&&Array.isArray(q.a))return{r:'close',msg:'Right value! Now write it in simplest form.'};
+    return{r:'ok'}}
+  return{r:'no'};
+}
+
+/* state */
+const KEY='mymq-v2';
+let S={name:'',res:{},cur:'1-1',streak:0,best:0,seen:[],theme:''};
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.res)S=Object.assign(S,d)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+const $=i=>document.getElementById(i);
+const done=r=>r&&r.s&&r.s!=='try';
+const stars=()=>ALL.filter(q=>S.res[q.id]?.s==='ok').length;
+const xp=()=>ALL.reduce((t,q)=>{const r=S.res[q.id];return t+(r?.s==='ok'?(r.xp??10):0)},0);
+const RANKS=[[0,'Rookie'],[100,'Apprentice'],[300,'Problem Solver'],[600,'Math Knight'],[900,'Math Wizard'],[1200,'Math Legend']];
+const rankOf=x=>{let i=0;RANKS.forEach((r,k)=>{if(x>=r[0])i=k});return i};
+const secQs=s=>s.groups.flatMap(g=>g.qs);
+function medal(s){const qs=secQs(s);if(!qs.every(q=>done(S.res[q.id])))return'';const p=qs.filter(q=>S.res[q.id]?.s==='ok').length/qs.length;return p>=.9?'gold':p>=.7?'silver':'bronze'}
+const STAR='<path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z"/>';
+const BADGES=[
+ ['first','First star','#ffd23f',()=>stars()>=1],
+ ['hot5','On fire: 5 in a row','#ff4f6d',()=>S.best>=5],
+ ['hot10','Unstoppable: 10 in a row','#ff7a1a',()=>S.best>=10],
+ ['nopeek','No peeking: a full level with no answers shown','#4fd68c',()=>SECS.some(s=>{const qs=secQs(s);return qs.every(q=>S.res[q.id]?.s==='ok')})],
+ ['gold','Gold medal','#ffcf33',()=>SECS.some(s=>medal(s)==='gold')],
+ ['c1','Chapter 1 champion','#2f5bea',()=>CH[0].secs.every(s=>medal(s))],
+ ['c2','Chapter 2 champion','#7a5cff',()=>CH[1].secs.every(s=>medal(s))],
+ ['c3','Chapter 3 champion','#00a3a3',()=>CH[2].secs.every(s=>medal(s))],
+ ['all','Quest complete','#e08a00',()=>SECS.every(s=>medal(s))]];
+const bsvg=c=>`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="${c}"/><g transform="translate(4.8 4.6) scale(.6)" fill="#fff">${STAR}</g></svg>`;
+let tq=[],tbusy=false;
+function toast(html){tq.push(html);if(!tbusy)nextToast()}
+function nextToast(){const t=$('toast');if(!tq.length){tbusy=false;return}tbusy=true;t.innerHTML=tq.shift();t.classList.add('on');setTimeout(()=>{t.classList.remove('on');setTimeout(nextToast,350)},2200)}
+function checkBadges(){BADGES.forEach(([k,n,c,f])=>{if(!S.seen.includes(k)&&f()){S.seen.push(k);toast(`${bsvg(c)}<span>Badge unlocked: ${n} ${em1()}</span>`)}})}
+function xpPop(id,txt){const b=document.querySelector(`[data-q="${id}"] .n`);if(!b)return;const r=b.getBoundingClientRect(),e=document.createElement('div');e.className='xpop';e.textContent=txt+' '+em1();e.style.left=(r.right+8)+'px';e.style.top=(r.top)+'px';document.body.appendChild(e);
+  for(let i=0;i<6;i++){const s=document.createElement('div');s.className='emb';s.textContent=em1();s.style.left=(r.left+r.width/2)+'px';s.style.top=(r.top+r.height/2)+'px';const a=Math.random()*Math.PI*2,d=50+Math.random()*50;s.style.setProperty('--dx',Math.cos(a)*d+'px');s.style.setProperty('--dy',Math.sin(a)*d-30+'px');document.body.appendChild(s);setTimeout(()=>s.remove(),1100)}
+  setTimeout(()=>e.remove(),1200)}
+
+function renderTop(){
+  const fin=ALL.filter(q=>done(S.res[q.id])).length;
+  $('stars').textContent=stars();
+  const x=xp(),i=rankOf(x),nx=RANKS[i+1];
+  $('rk').textContent=RANKS[i][1];$('xpt').textContent=x+' XP';
+  $('rbar').style.width=(nx?(x-RANKS[i][0])/(nx[0]-RANKS[i][0])*100:100)+'%';
+  $('rnext').textContent=nx?`${nx[0]-x} XP to ${nx[1]}`:'Top rank reached!';
+  $('stkn').textContent='Streak '+S.streak;$('stk').classList.toggle('hot',S.streak>=3);
+  $('bar').style.width=(fin/ALL.length*100)+'%';
+  $('barlbl').textContent=`${fin} of ${ALL.length} problems finished · ${stars()} stars earned`;
+}
+function renderMap(){
+  $('map').innerHTML=CH.map(c=>`<div class="ch"><h2>Chapter ${c.n}<span>${c.title}${c.locked?' · coming soon':''}</span></h2><div class="tiles">${c.secs.map(s=>{
+    if(c.locked)return`<div class="tile lock"><b>${s.id.replace('-','.')}</b><small>${s.name}</small></div>`;
+    const qs=s.groups.flatMap(g=>g.qs),st=qs.filter(q=>S.res[q.id]?.s==='ok').length,fin=qs.filter(q=>done(S.res[q.id])).length;
+    return`<button class="tile${fin===qs.length?' done':''}" data-s="${s.id}" aria-current="${S.cur===s.id}" type="button"><span class="st">★ ${st}/${qs.length}</span><b>${s.id.replace('-','.')}</b><small>${s.name}</small><div class="mini"><i style="width:${fin/qs.length*100}%"></i></div>${medal(s)?`<span class="md ${medal(s)}" title="${medal(s)} medal">${medal(s)[0].toUpperCase()}</span>`:''}</button>`}).join('')}</div></div>`).join('');
+}
+function qHTML(q){
+  const r=S.res[q.id]||{},cls=r.s==='ok'?' ok':(r.s==='shown'||r.s==='miss')?' shown':'';
+  let ctl='';
+  const solved=done(r);
+  if(!solved){
+    if(q.t==='yn')ctl=`<div class="row">${(q.opts||['Yes','No']).map(o=>`<button class="btn" type="button" data-yn="${o}">${o}</button>`).join('')}<button class="btn g" type="button" data-show>Show answer</button></div>`;
+    else if(q.t==='self'&&0)ctl=`<div class="row"><button class="btn y" type="button" data-reveal>Check my pairs</button></div>`;
+    else ctl=`<div class="row"><input id="in-${q.id}" aria-label="Answer to problem ${q.k}"${q.t==='fp'?' style="width:min(380px,100%)"':''} value="${(r.v||'').replace(/"/g,'&quot;')}" autocomplete="off" inputmode="text"><button class="btn" type="button" data-check>Check</button><button class="btn g" type="button" data-show>Show answer</button></div>`;
+  }
+  let ans='';
+  if(r.open&&q.t==='self'&&!solved)ans=`<div class="ans">Answer: <b>${q.show}</b><div class="row"><button class="btn" type="button" data-self="ok">I got it ★</button><button class="btn g" type="button" data-self="miss">Not yet</button></div></div>`;
+  if(solved)ans=`<div class="ans">${r.s==='ok'?`${EM()[q.k%EM().length]} Nice work! `:r.s==='miss'?'Keep practicing. ':''}Answer: <b>${q.t==='yn'?q.a:showAns(q)}</b>${q.why?`<div class="hint">${q.why}</div>`:''}</div>`;
+  return`<div class="q${cls}" data-q="${q.id}"><div class="n">${q.k}</div><div class="prob${q.w?' word':''}">${q.p}</div><div>${ctl}<div class="fb" aria-live="polite"></div>${ans}</div></div>`;
+}
+function renderPanel(){
+  const s=SECS.find(x=>x.id===S.cur)||SECS[0];S.cur=s.id;
+  const i=SECS.indexOf(s),qs=s.groups.flatMap(g=>g.qs),all=qs.every(q=>done(S.res[q.id])),st=qs.filter(q=>S.res[q.id]?.s==='ok').length;
+  $('panel').innerHTML=`<div class="head"><div><div class="tag">Lesson ${s.id.replace('-','.')}</div><h2>${s.name}</h2></div></div>
+  <div class="tip"><h3>Quick tip</h3>${s.tip.map(t=>`<p>${t}</p>`).join('')}</div>
+  ${s.groups.map(g=>`<div class="dir">${g.dir}</div>${g.fig||''}${g.hint?`<div class="hint">${g.hint}</div>`:''}${g.qs.map(qHTML).join('')}`).join('')}
+  <div class="win${all?' on':''}" id="win">${all?`<span class="md bigmd ${medal(s)}">${medal(s).toUpperCase()}</span>`:''}<h3>Level complete! ${EM().join(' ')}</h3><p>You earned ${st} of ${qs.length} stars and a ${medal(s)} medal in ${s.name}.${medal(s)!=='gold'?' Get 90% of the stars for gold.':''}</p></div>
+  <div class="nav">${i>0?`<button class="btn g" type="button" data-go="${SECS[i-1].id}">← ${SECS[i-1].id.replace('-','.')} ${SECS[i-1].name}</button>`:'<span></span>'}${i<SECS.length-1?`<button class="btn y" type="button" data-go="${SECS[i+1].id}">Next: ${SECS[i+1].id.replace('-','.')} ${SECS[i+1].name} →</button>`:''}</div>`;
+}
+function renderKey(){
+  $('keygrid').innerHTML=SECS.map(s=>`<div><h4>${s.id.replace('-','.')} ${s.name}</h4><ol>${s.groups.flatMap(g=>g.qs).map(q=>`<li>${q.t==='yn'?q.a:showAns(q)}</li>`).join('')}</ol></div>`).join('');
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+function repData(){
+  const d=new Date(),date=d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  const rows=SECS.map(s=>{const qs=s.groups.flatMap(g=>g.qs),by=k=>qs.filter(q=>(S.res[q.id]?.s||'')===k).map(q=>q.k);
+    return{id:s.id.replace('-','.'),name:s.name,md:medal(s),tot:qs.length,ok:by('ok').length,shown:[...by('shown'),...by('miss')],left:qs.filter(q=>!done(S.res[q.id])).length}});
+  const fin=ALL.filter(q=>done(S.res[q.id])).length;
+  return{date,rows,fin};
+}
+function renderRep(){
+  const r=repData();
+  const rk=RANKS[rankOf(xp())][1],got=BADGES.filter(b=>S.seen.includes(b[0]));
+  $('repbody').innerHTML=`<div class="tot">${esc(S.name||'No name yet')} · ${rk} · ${xp()} XP · ${stars()} of ${ALL.length} stars</div>
+  <div class="hint">${r.date} · ${r.fin} of ${ALL.length} finished · best streak ${S.best}</div>
+  <div class="badges">${BADGES.map(([k,n,c])=>`<span class="bd${S.seen.includes(k)?'':' off'}">${bsvg(c)}${n}</span>`).join('')}</div>
+  <div class="scroll"><table><thead><tr><th>Lesson</th><th>Stars</th><th>Medal</th><th>Looked up or missed</th><th>Not done</th></tr></thead><tbody>${r.rows.map(x=>`<tr><td>${x.id} ${x.name}</td><td>${x.ok}/${x.tot}</td><td>${x.md}</td><td>${x.shown.length?'#'+x.shown.join(', #'):'none'}</td><td>${x.left||''}</td></tr>`).join('')}</tbody></table></div>`;
+  $('reptxt').value=`Mid-Year Math Quest report\nName: ${S.name||'(no name)'}\nDate: ${r.date}\nRank: ${rk}, ${xp()} XP, best streak ${S.best}\nTotal: ${stars()} of ${ALL.length} stars, ${r.fin} of ${ALL.length} finished\nBadges: ${got.map(b=>b[1]).join('; ')||'none yet'}\n`+r.rows.map(x=>`${x.id} ${x.name}: ${x.ok}/${x.tot} stars`+(x.md?` (${x.md} medal)`:'')+(x.shown.length?`; looked up or missed #${x.shown.join(', #')}`:'')+(x.left?`; ${x.left} not done`:'')).join('\n');
+  if($('sendrep'))$('sendrep').href=formLink();
+}
+const FORM='https://docs.google.com/forms/d/e/1FAIpQLSdkZRzmIGoO1XBXU-pZR_XrwaN69gVAkdcNk9sKzn4SKlqX6w/viewform?usp=pp_url';
+function formLink(){return FORM+'&entry.614877966='+encodeURIComponent(S.name||'')+'&entry.1327788486='+encodeURIComponent($('reptxt').value)}
+function all(){renderTop();renderMap();renderPanel();renderRep();save()}
+
+function confetti(){
+  const c=$('conf'),cols=['#ffd23f','#ff4f6d','#2f5bea','#4fd68c'];
+  c.innerHTML=Array.from({length:40},(_, i)=>`<i style="left:${Math.random()*100}%;background:${cols[i%4]};animation-delay:${Math.random()*.6}s"></i>`).join('')+Array.from({length:24},()=>`<b style="left:${Math.random()*96}%;animation-delay:${Math.random()*.8}s">${em1()}</b>`).join('');
+  setTimeout(()=>c.innerHTML='',2600);
+}
+function after(id){
+  const s=SECS.find(x=>x.id===S.cur),qs=s.groups.flatMap(g=>g.qs);
+  const wasDone=qs.filter(q=>q.id!==id).every(q=>done(S.res[q.id]));
+  all();
+  if(wasDone&&qs.every(q=>done(S.res[q.id]))){confetti();toast(`<span class="md ${medal(s)}" style="position:static">${medal(s)[0].toUpperCase()}</span><span>${medal(s)[0].toUpperCase()+medal(s).slice(1)} medal: ${s.name} ${em1()}</span>`)}
+  const before=rankOf(xp()-(S.res[id]?.xp||0));if(rankOf(xp())>before)toast(`${bsvg('#2f5bea')}<span>Rank up! You are now a ${RANKS[rankOf(xp())][1]} ${em1()}</span>`);
+  checkBadges();save();renderRep();
+}
+
+const THEMES=[['ocean','Ocean','#2f5bea','#6f8cff',['🐬','🌊','🐠','🐳','🐙']],['berry','Berry','#c2185b','#ff6fa3',['🍓','🍒','🫐','🍇','🧁']],['jungle','Jungle','#1f8a4c','#4fd68c',['🦜','🐒','🌴','🐸','🦋']],['sunset','Sunset','#e8590c','#ff9a5c',['🌅','☀️','🍊','🧡','🌻']],['galaxy','Galaxy','#5b3cc4','#9f86ff',['🚀','🪐','🌟','🌙','☄️']],['lagoon','Lagoon','#00838f','#3fd0d9',['🐢','🐚','🏝️','🦀','🐡']]];
+const EM=()=>(THEMES.find(x=>x[0]===S.theme)||THEMES[0])[4];
+const em1=()=>{const a=EM();return a[Math.floor(Math.random()*a.length)]};
+function applyTheme(k){const t=THEMES.find(x=>x[0]===k)||THEMES[0],st=document.documentElement.style;st.setProperty('--blue',t[2]);st.setProperty('--blueD',`light-dark(${t[2]},${t[3]})`)}
+let pick='';
+function drawSw(){$('sw').innerHTML=THEMES.map(([k,n,c])=>`<button type="button" data-th="${k}" aria-pressed="${pick===k}"><i style="background:${c};display:grid;place-items:center;font-size:20px">${THEMES.find(t=>t[0]===k)[4][0]}</i>${n}</button>`).join('')}
+function openWelcome(){pick=S.theme||'ocean';$('wnm').value=S.name||'';drawSw();$('ov').classList.add('on');setTimeout(()=>(S.name?$('wgo'):$('wnm')).focus(),50)}
+function win(id,r){
+  S.streak++;S.best=Math.max(S.best,S.streak);
+  const base=r.tries?5:10,bonus=S.streak>=10?10:S.streak>=5?5:S.streak>=3?2:0;
+  r.s='ok';r.xp=base+bonus;after(id);
+  xpPop(id,`+${r.xp} XP`);
+  if([3,5,10,15,20].includes(S.streak))toast(`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffd23f" d="M12 2c1 4 5 5.5 5 10.5A5 5 0 0 1 7 13c0-2 1-3.5 2-4.5.2 2 1.2 3 2.2 3C10.5 9 11 5 12 2z"/></svg><span>${S.streak} in a row! Streak bonus +${bonus} XP ${em1()}${em1()}</span>`);
+}
+function start(d){
+  if(d&&d.res)S=Object.assign(S,d);
+  $('nm').value=S.name||'';
+  $('nm').addEventListener('input',e=>{S.name=e.target.value;renderRep();save()});
+  $('gorep').addEventListener('click',()=>$('rep').scrollIntoView({behavior:'smooth',block:'start'}));
+  $('sendrep').addEventListener('click',e=>{renderRep();const m=$('copymsg');
+    if(!S.name.trim()){e.preventDefault();m.className='fb bad';m.textContent='Type your name at the top first.';$('nm').focus();return}
+    $('sendrep').href=formLink();m.className='fb good';m.textContent='The form opened in a new tab. Press Submit there to send it!'});
+  $('copyrep').addEventListener('click',async()=>{renderRep();const m=$('copymsg');
+    if(!S.name.trim()){m.className='fb bad';m.textContent='Type your name at the top first.';$('nm').focus();return}
+    try{await navigator.clipboard.writeText($('reptxt').value);m.className='fb good';m.textContent='Copied! Now paste it for your teacher.'}
+    catch(err){const t=$('reptxt');t.classList.add('on');t.focus();t.select();m.className='fb bad';m.textContent='Copy is blocked here. The text is selected below, so press Ctrl+C (or ⌘+C).'}});
+  applyTheme(S.theme);
+  $('sw').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;pick=b.dataset.th;applyTheme(pick);drawSw()});
+  $('wgo').addEventListener('click',()=>{const n=$('wnm').value.trim();if(!n){$('wnm').focus();$('wnm').placeholder='Please type your name';return}
+    S.name=n;$('nm').value=n;S.theme=pick;applyTheme(pick);$('ov').classList.remove('on');all()});
+  $('wnm').addEventListener('keydown',e=>{if(e.key==='Enter')$('wgo').click()});
+  $('ov').addEventListener('keydown',e=>{if(e.key==='Escape'&&S.theme){applyTheme(S.theme);$('ov').classList.remove('on')}});
+  $('gocol').addEventListener('click',openWelcome);
+  if(!S.theme)openWelcome();
+  all();
+  const h=location.hash.slice(1);if(h.startsWith('s')&&SECS.some(s=>s.id===h.slice(1))){S.cur=h.slice(1);all()}
+
+  $('map').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;S.cur=b.dataset.s;history.replaceState(null,'','#s'+S.cur);all();$('panel').scrollIntoView({behavior:'smooth',block:'start'})});
+  $('panel').addEventListener('click',e=>{
+    const go=e.target.closest('[data-go]');
+    if(go){S.cur=go.dataset.go;history.replaceState(null,'','#s'+S.cur);all();$('panel').scrollIntoView({behavior:'smooth',block:'start'});return}
+    const box=e.target.closest('[data-q]');if(!box)return;
+    const id=box.dataset.q,q=ALL.find(x=>x.id===id),r=S.res[id]||(S.res[id]={}),fb=box.querySelector('.fb');
+    if(e.target.closest('[data-check]')){
+      const inp=$('in-'+id);r.v=inp.value;const g=grade(q,inp.value);
+      if(g.r==='ok')win(id,r)
+      else if(g.r==='empty'){fb.className='fb bad';fb.textContent='Type an answer first.';inp.focus()}
+      else{r.tries=(r.tries||0)+1;r.s='try';S.streak=0;renderTop();save();fb.className='fb bad';fb.textContent=g.msg||(r.tries>1?'Not yet. Check each step, or tap Show answer.':'Not quite. Try again!');box.classList.remove('shake');void box.offsetWidth;box.classList.add('shake')}
+    }
+    const yn=e.target.closest('[data-yn]');
+    if(yn){if(yn.dataset.yn===q.a)win(id,r);else{r.tries=(r.tries||0)+1;S.streak=0;renderTop();save();fb.className='fb bad';fb.textContent='Not quite. Think about it once more!';box.classList.remove('shake');void box.offsetWidth;box.classList.add('shake')}}
+    if(e.target.closest('[data-show]')){r.s='shown';S.streak=0;after(id)}
+    if(e.target.closest('[data-reveal]')){r.open=1;all()}
+    const sf=e.target.closest('[data-self]');if(sf){if(sf.dataset.self==='ok')win(id,r);else{r.s='miss';S.streak=0;after(id)}}
+  });
+  $('panel').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input')){e.target.closest('.q').querySelector('[data-check]')?.click()}});
+  let armed=false;
+  $('reset').addEventListener('click',()=>{if(!armed){armed=true;$('reset').textContent='Tap again to erase everything';$('resetmsg').textContent='';return}
+    armed=false;$('reset').textContent='Start over';S.res={};S.cur='1-1';S.streak=0;S.best=0;S.seen=[];S.theme='';S.name='';$('nm').value='';all();openWelcome();$('resetmsg').textContent='Progress cleared.'});
+}
+start({});
+}
+</script>
+</body>
+</html>
